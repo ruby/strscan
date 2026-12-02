@@ -320,6 +320,25 @@ module StringScannerTests
     assert_equal("b", scanner.scan(b).encode(Encoding::UTF_8))
   end
 
+  def test_skip_at_invalid_byte
+    omit("not supported on TruffleRuby") if RUBY_ENGINE == "truffleruby"
+
+    scanner = create_string_scanner("/\xFF".dup.force_encoding("Shift_JIS"))
+    scanner.pos = 1
+    assert_raise(ArgumentError) { scanner.skip(/./) }
+
+    scanner = create_string_scanner("/\xFF".b.force_encoding("UTF-8"))
+    scanner.pos = 1
+    assert_raise(ArgumentError) { scanner.skip(/./) }
+
+    # A valid multibyte character still reports a miss from its interior.
+    scanner = create_string_scanner("\x82\xA0".dup.force_encoding("Shift_JIS"))
+    scanner.pos = 1
+    assert_nil(scanner.skip(/./))
+    scanner.pos = 0
+    assert_equal(2, scanner.skip(/./))
+  end
+
   def test_scan_string
     s = create_string_scanner("stra strb\0strc")
     assert_equal('str', s.scan('str'))

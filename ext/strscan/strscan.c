@@ -697,15 +697,30 @@ match_target(struct strscanner *p)
     }
 }
 
+/* True when curr sits inside a valid multibyte character, not on an
+ * invalid byte. An invalid byte used to raise from the regexp engine
+ * (strscan 3.1.6); treating it like a character boundary returns nil
+ * and callers that only advance on a match can loop (strscan#223).
+ */
 static inline bool
-curr_char_head_p(struct strscanner *p)
+inside_valid_character_p(struct strscanner *p)
 {
     const char *pbeg = S_PBEG(p);
     const char *curr = CURPTR(p);
+    const char *pend = S_PEND(p);
+    rb_encoding *enc;
+    const char *head;
+    int clen;
 
-    if (curr == pbeg) return true;
-    return rb_enc_left_char_head(pbeg, curr, S_PEND(p),
-                                 rb_enc_get(p->str)) == curr;
+    if (curr == pbeg) return false;
+
+    enc = rb_enc_get(p->str);
+    head = rb_enc_left_char_head(pbeg, curr, pend, enc);
+    if (head == curr) return false;
+
+    clen = rb_enc_precise_mbclen(head, pend, enc);
+    if (!MBCLEN_CHARFOUND_P(clen)) return false;
+    return head + MBCLEN_CHARFOUND_LEN(clen) > curr;
 }
 
 static inline void
@@ -844,7 +859,7 @@ strscan_do_scan(VALUE self, VALUE pattern, int succptr, int getstr, int headonly
         return Qnil;
     }
 
-    if (!curr_char_head_p(p)) {
+    if (inside_valid_character_p(p)) {
         return Qnil;
     }
 
