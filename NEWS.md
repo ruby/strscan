@@ -1,5 +1,134 @@
 # News
 
+## 3.1.9 - 2026-12-12
+
+### Improvements
+
+  * Added `StringScanner#integer_at`.
+    * https://bugs.ruby-lang.org/issues/21943
+    * GH-205
+    * GH-212
+    * GH-214
+    * Patch by jinroq
+    * Patch by Nobuyoshi Nakada
+
+  * CRuby: Added support for `RUBY_TYPED_THREAD_SAFE_FREE` that is
+    available since Ruby 4.1.
+    * GH-211
+    * Patch by Jean Boussier
+
+  * CRuby: Added support for `rb_len_t` that is available since Ruby
+    4.1.
+    * GH-222
+    * Patch by Hiroshi SHIBATA
+
+  * CRuby: Added `ext/strscan/depend`.
+    * GH-218
+    * Patch by Hiroshi SHIBATA
+
+  * Removed obsoleted constants:
+    * `ScanError`: Use `StringScanner::Error` instead.
+    * `StringScanner::Id`
+    * GH-216
+    * Patch by Nobuyoshi Nakada
+
+  * Improved documents.
+    * GH-203
+    * GH-206
+    * GH-207
+    * GH-208
+    * GH-224
+    * GH-225
+    * Patch by Earlopain
+    * Patch by Burdette Lamar
+    * Patch by USAMI Kenta
+    * Patch by Yuki Kurihara
+    * Patch by Peter Zhu
+
+### Fixes
+
+  * `StringScanner#charpos`: Fixed a bug that a wrong value is
+    returned when the stored string is shrunk.
+    * GH-215
+    * Patch by Nobuyoshi Nakada
+
+  * `StringScanner#matched_size`: Fixed a bug that a wrong value is
+    returned when the stored string is shrunk.
+    * GH-217
+    * Patch by KBS
+
+  * Fixed a bug that matching from the middle of a character reads
+    out-of-bounds on CRuby and may not terminate on JRuby. Matching
+    from the middle of a character returns `nil` now.
+    * GH-219
+    * GH-223
+    * GH-234
+    * Reported by Thomas Klemm
+
+  * CRuby: Fixed a bug that `StringScanner#getch` and
+    `StringScanner#get_byte` read out-of-bounds when the scanner uses
+    `fixed_anchor: true` and the scan position is larger than
+    `INT_MAX`.
+    * GH-220
+    * Patch by Renato Garda
+
+  * CRuby: Fixed a bug that `StringScanner#size` and
+    `StringScanner#captures` use the number of captures of the
+    previous `Regexp` match after a `String` pattern match.
+    * GH-221
+
+  * CRuby: Fixed a bug that a wrong value is returned for `2**30` or
+    larger length on platforms where `long` is 32 bits.
+    * GH-222
+    * Patch by Hiroshi SHIBATA
+
+  * CRuby: Fixed a bug that a `String` pattern may match from the
+    middle of a character with `StringScanner#scan_until`,
+    `StringScanner#skip_until`, `StringScanner#check_until`,
+    `StringScanner#exist?` and `StringScanner#search_full`.
+    * GH-231
+    * Patch by saddestmartian
+
+  * JRuby: `StringScanner#inspect`: Fixed a bug that the singleton
+    class is shown instead of the class.
+    * GH-233
+    * Patch by Sungmin Park
+
+  * Fixed a broken link in documents.
+    * GH-226
+    * GH-228
+    * Reported by Burdette Lamar
+
+### Thanks
+
+  * jinroq
+
+  * Nobuyoshi Nakada
+
+  * Jean Boussier
+
+  * Hiroshi SHIBATA
+
+  * Earlopain
+
+  * Burdette Lamar
+
+  * USAMI Kenta
+
+  * Yuki Kurihara
+
+  * Peter Zhu
+
+  * KBS
+
+  * Thomas Klemm
+
+  * Renato Garda
+
+  * saddestmartian
+
+  * Sungmin Park
+
 ## 3.1.8 - 2026-03-31
 
 ### Improvements
