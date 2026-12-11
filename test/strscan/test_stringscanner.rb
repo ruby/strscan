@@ -107,6 +107,21 @@ module StringScannerTests
     assert_equal('#<StringScanner 0/1 @ "\n">', s.inspect)
   end
 
+  def test_inspect_singleton_class
+    s = create_string_scanner('test string')
+    s.singleton_class
+    assert_equal('#<StringScanner 0/11 @ "test ...">', s.inspect)
+    s.get_byte
+    assert_equal('#<StringScanner 1/11 "t" @ "est s...">', s.inspect)
+    s.terminate
+    assert_equal('#<StringScanner fin>', s.inspect)
+
+    klass = Class.new(StringScanner)
+    s = klass.new('test')
+    s.singleton_class
+    assert_equal("#<#{klass} 0/4 @ \"test\">", s.inspect)
+  end
+
   def test_eos?
     s = create_string_scanner('test string')
     assert_equal(false, s.eos?)

@@ -846,7 +846,7 @@ public class RubyStringScanner extends RubyObject {
     }
 
     private IRubyObject inspect(String msg) {
-        RubyString result = getRuntime().newString("#<" + getMetaClass() + " " + msg + ">");
+        RubyString result = getRuntime().newString("#<" + getType() + " " + msg + ">");
         return result;
     }
 
