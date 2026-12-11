@@ -267,15 +267,15 @@ public class RubyStringScanner extends RubyObject {
             return context.nil;
         }
 
-        if (!currCharHead()) {
-            return context.nil;
-        }
-
         ByteList strBL = str.getByteList();
         int currPtr = strBL.getBegin() + curr;
 
         if (pattern instanceof RubyRegexp) {
             this.pattern = ((RubyRegexp) pattern).preparePattern(str);
+
+            if (!currCharHead()) {
+                return context.nil;
+            }
 
             int range = currPtr + restLen;
 
@@ -302,20 +302,21 @@ public class RubyStringScanner extends RubyObject {
             ByteList patternBL = patternStr.getByteList();
             final int patternSize = patternBL.realSize();
 
+            Encoding patternEnc = str.checkEncoding(patternStr);
             if (restLen < patternSize) {
-                str.checkEncoding(patternStr);
+                return context.nil;
+            }
+            if (!currCharHead()) {
                 return context.nil;
             }
 
             if (headonly) {
-                str.checkEncoding(patternStr);
-
                 if (ByteList.memcmp(strBL.unsafeBytes(), currPtr, patternBL.unsafeBytes(), patternBL.begin(), patternSize) != 0) {
                     return context.nil;
                 }
                 setRegisters(0, patternSize);
             } else {
-                int pos = StringSupport.index(strBL, patternBL, currPtr, str.checkEncoding(patternStr));
+                int pos = StringSupport.index(strBL, patternBL, currPtr, patternEnc);
                 if (pos == -1) {
                     return context.nil;
                 }
