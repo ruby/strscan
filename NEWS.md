@@ -1,5 +1,25 @@
 # News
 
+## 3.2.0 - 2026-12-13
+
+### Improvements
+
+  * Added a workaround for backward compatibility that accepts
+    matching from the middle of a UTF-8 character again. It returns
+    `nil` since 3.1.9.
+
+    The result of matching from the middle of a character is
+    undefined. We want to remove this workaround in the future. Use
+    `StringScanner#getch` instead of `StringScanner#get_byte` to
+    consume a character before you match a pattern.
+    * GH-237
+    * GH-238
+    * Reported by Dan Allen
+
+### Thanks
+
+  * Dan Allen
+
 ## 3.1.9 - 2026-12-12
 
 ### Improvements
