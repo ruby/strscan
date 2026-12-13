@@ -3292,6 +3292,24 @@ strscan_named_captures(VALUE self)
  *     scanner.scan(/\A./) # => "f"
  *     ```
  *
+ * The line anchor `^` also matches at the current position by default,
+ * even in the middle of a line. To match only at the start of a line
+ * in the original string, use `fixed_anchor: true`.
+ * You can also check the current position with #beginning_of_line?.
+ *
+ * ```rb
+ * scanner = StringScanner.new('foobar')
+ * scanner.scan(/foo/)         # => "foo"
+ * scanner.beginning_of_line?  # => false
+ * scanner.scan(/^bar/)        # => "bar"
+ *
+ * scanner = StringScanner.new("foobar\nbar", fixed_anchor: true)
+ * scanner.scan(/foo/)         # => "foo"
+ * scanner.scan(/^bar/)        # => nil
+ * scanner.scan(/bar\n/)       # => "bar\n"
+ * scanner.scan(/^bar/)        # => "bar"
+ * ```
+ *
  * The fixed-anchor property is set when the `StringScanner` object is created,
  * and may not be modified
  * (see StringScanner.new);
