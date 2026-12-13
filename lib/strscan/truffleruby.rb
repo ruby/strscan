@@ -5,7 +5,7 @@ class StringScanner
   class Error < StandardError
   end
   # :stopdoc:
-  Version = '3.1.9'
+  Version = '3.2.0'
 
   def self.must_C_version = self
   # :startdoc:
