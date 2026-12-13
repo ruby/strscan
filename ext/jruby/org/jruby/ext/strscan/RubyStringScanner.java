@@ -28,6 +28,7 @@
 package org.jruby.ext.strscan;
 
 import org.jcodings.Encoding;
+import org.jcodings.specific.UTF8Encoding;
 import org.joni.Matcher;
 import org.joni.NameEntry;
 import org.joni.Option;
@@ -371,6 +372,12 @@ public class RubyStringScanner extends RubyObject {
         int end = begin + strBL.getRealSize();
 
         if (currPtr == begin || currPtr == end) return true;
+        // This is a workaround only for backward compatibility. We
+        // don't want to accept matching from the middle of a
+        // character because its result is undefined. We want to
+        // remove this workaround in the future. See GH-237 and
+        // curr_char_head_p() in strscan.c.
+        if (strBL.getEncoding() == UTF8Encoding.INSTANCE) return true;
         return strBL.getEncoding().leftAdjustCharHead(strBL.getUnsafeBytes(), begin, currPtr, end) == currPtr;
     }
 
