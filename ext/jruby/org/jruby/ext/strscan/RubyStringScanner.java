@@ -137,6 +137,8 @@ public class RubyStringScanner extends RubyObject {
         this.str = string.convertToString();
         this.fixedAnchor = ArgsUtil.extractKeywordArg(context, "fixed_anchor", dupOrOpts).isTrue();
         this.regs = Region.newRegion(0, 0);
+        curr = 0;
+        clearMatchStatus();
 
         return this;
     }

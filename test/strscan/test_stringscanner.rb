@@ -45,6 +45,17 @@ module StringScannerTests
     assert_same(str, s.string)
   end
 
+  def test_reinitialize
+    s = create_string_scanner('a' * 10)
+    s.scan(/(?<w>a{9})/)
+    s.__send__(:initialize, 'b')
+    assert_equal(0, s.pos)
+    assert_equal(false, s.matched?)
+    assert_nil(s[0])
+    assert_equal({}, s.named_captures)
+    assert_equal('b', s.scan(/b/))
+  end
+
   def test_s_mustc
     assert_nothing_raised(NotImplementedError) {
         StringScanner.must_C_version

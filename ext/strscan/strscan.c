@@ -324,6 +324,8 @@ strscan_initialize(int argc, VALUE *argv, VALUE self)
     }
     StringValue(str);
     RB_OBJ_WRITE(self, &p->str, str);
+    p->curr = 0;
+    CLEAR_MATCH_STATUS(p);
 
     return self;
 }
