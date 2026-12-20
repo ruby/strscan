@@ -100,6 +100,19 @@ module StringScannerTests
     assert_equal(s.eos?, d.eos?)
   end
 
+  def test_dup_named_captures
+    s = create_string_scanner('test string')
+    s.scan(/(?<w>\w+)/)
+    d = s.dup
+    assert_equal('test', d[:w])
+    assert_equal({'w' => 'test'}, d.named_captures)
+  end
+
+  def test_dup_fixed_anchor
+    s = create_string_scanner('test string')
+    assert_equal(s.fixed_anchor?, s.dup.fixed_anchor?)
+  end
+
   def test_const_Version
     assert_instance_of(String, StringScanner::Version)
     assert_equal(true, StringScanner::Version.frozen?)

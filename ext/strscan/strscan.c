@@ -358,6 +358,8 @@ strscan_init_copy(VALUE vself, VALUE vorig)
 	RB_OBJ_WRITE(vself, &self->str, orig->str);
 	self->prev = orig->prev;
 	self->curr = orig->curr;
+	RB_OBJ_WRITE(vself, &self->regex, orig->regex);
+	self->fixed_anchor_p = orig->fixed_anchor_p;
 	if (rb_reg_region_copy(&self->regs, &orig->regs))
 	    rb_memerror();
 	RB_GC_GUARD(vorig);
