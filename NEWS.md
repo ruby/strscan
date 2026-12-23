@@ -1,5 +1,42 @@
 # News
 
+## 3.2.1 - 2026-12-23
+
+### Improvements
+
+  * `StringScanner#initialize`: Hardened against re-initialization on
+    CRuby and JRuby. The position and the match result are reset when
+    it's called for an already initialized scanner.
+    * GH-243
+    * Patch by Jean Boussier
+
+  * Improved documents.
+    * GH-95
+    * GH-241
+    * GH-242
+    * Reported by Akim Demaille
+    * Patch by Dmitrii Babiak
+    * Patch by Muhammad Abdullah
+
+### Fixes
+
+  * CRuby: `StringScanner#dup`: Fixed a bug that named captures and
+    the `fixed_anchor` mode aren't copied. Match results such as
+    `StringScanner#matched` and `StringScanner#pre_match` of the
+    copied scanner were wrong when `fixed_anchor: true` is used.
+    * GH-243
+    * Patch by Jean Boussier
+
+### Thanks
+
+  * Akim Demaille
+
+  * Dmitrii Babiak
+
+  * Muhammad Abdullah
+
+  * Jean Boussier
+
 ## 3.2.0 - 2026-12-13
 
 ### Improvements
