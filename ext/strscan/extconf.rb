@@ -7,6 +7,7 @@ if RUBY_ENGINE == 'ruby'
   have_func("rb_deprecate_constant")
   have_func("rb_int_parse_cstr", "ruby.h") # RUBY_VERSION >= 2.5
   have_func("rb_gc_location", "ruby.h") # RUBY_VERSION >= 2.7
+  have_func("rb_str_sublen", "ruby.h")
   have_const("RUBY_TYPED_EMBEDDABLE", "ruby.h") # RUBY_VERSION >= 3.3
   create_makefile 'strscan'
 else

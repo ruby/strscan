@@ -263,6 +263,96 @@ module StringScannerTests
     assert_equal(s.length, sc.charpos)
   end
 
+  def test_charpos_utf8_and_encodings
+    # 1-byte ('a'), 2-byte ('é'), 3-byte ('こ'), 4-byte ('😀'), 1-byte ('z')
+    str = "aéこ😀z"
+    sc = create_string_scanner(str)
+    sc.match?(/\A/) # populate VALID coderange
+
+    { 0 => 0, 1 => 1, 3 => 2, 6 => 3, 10 => 4, 11 => 5 }.each do |byte_pos, exp|
+      sc.pos = byte_pos
+      assert_equal(exp, sc.charpos, "byte_pos=#{byte_pos}")
+    end
+
+    # ASCII UTF-8 with initially unknown coderange
+    ascii = String.new("hello world", encoding: Encoding::BINARY).force_encoding(Encoding::UTF_8)
+    sc = create_string_scanner(ascii)
+    assert_equal(0, sc.charpos)
+    sc.pos = 5
+    assert_equal(5, sc.charpos)
+    sc.terminate
+    assert_equal(11, sc.charpos)
+    sc.pos = 5
+    assert_equal(5, sc.charpos)
+
+    # Same-length in-place mutation from ASCII to multibyte UTF-8
+    s = +"aaaa"
+    sc = create_string_scanner(s)
+    sc.match?(/\A/)
+    sc.pos = 4
+    assert_equal(4, sc.charpos)
+    s.replace("éé")
+    assert_equal(2, sc.charpos)
+
+    # ASCII-only Shift_JIS (7-bit coderange fast path)
+    sjis_ascii = "abcdef".encode(Encoding::Shift_JIS)
+    sc = create_string_scanner(sjis_ascii)
+    sc.match?(/\A/)
+    sc.pos = 4
+    assert_equal(4, sc.charpos)
+
+    # Non-ASCII-compatible UTF-16BE must not use 1-byte-per-char shortcut
+    utf16 = "abcd".encode(Encoding::UTF_16BE)
+    sc = create_string_scanner(utf16)
+    sc.pos = 4
+    assert_equal(2, sc.charpos)
+    sc.terminate
+    assert_equal(4, sc.charpos)
+  end
+
+  def test_charpos_mid_character_and_broken_strings
+    omit("not supported on TruffleRuby") if RUBY_ENGINE == "truffleruby"
+
+    # Mid-character UTF-8 byte offsets (e.g. pos 2, 4, 5, 7, 8, 9)
+    str = "aéこ😀z"
+    sc = create_string_scanner(str)
+    sc.match?(/\A/)
+    expected = [0, 1, 2, 2, 3, 4, 3, 4, 5, 6, 4, 5]
+    expected.each_with_index do |exp, byte_pos|
+      sc.pos = byte_pos
+      assert_equal(exp, sc.charpos, "byte_pos=#{byte_pos}")
+    end
+
+    # Broken UTF-8 falls back cleanly
+    broken = "a\xFFé\x80b".dup.force_encoding(Encoding::UTF_8)
+    sc = create_string_scanner(broken)
+    (0..broken.bytesize).each do |byte_pos|
+      sc.pos = byte_pos
+      assert_equal(broken.byteslice(0, byte_pos).length, sc.charpos, "broken byte_pos=#{byte_pos}")
+    end
+
+    # Sliced UTF-8 fragments split on a leading byte
+    src = "あい".dup
+    src.valid_encoding?
+    sep = "\xE3".dup.force_encoding(Encoding::UTF_8)
+    src.lines(sep).each do |frag|
+      fsc = create_string_scanner(frag)
+      (0..frag.bytesize).each do |byte_pos|
+        fsc.pos = byte_pos
+        assert_equal(frag.byteslice(0, byte_pos).length, fsc.charpos)
+      end
+    end
+
+    # 4-byte GB18030 character + ASCII, including mid-character positions
+    gb = "\x81\x30\x81\x30a".dup.force_encoding(Encoding::GB18030)
+    sc = create_string_scanner(gb)
+    sc.match?(/\A/)
+    (0..gb.bytesize).each do |byte_pos|
+      sc.pos = byte_pos
+      assert_equal(gb.byteslice(0, byte_pos).length, sc.charpos, "GB18030 byte_pos=#{byte_pos}")
+    end
+  end
+
   def test_concat
     s = create_string_scanner('a'.dup)
     s.scan(/a/)
