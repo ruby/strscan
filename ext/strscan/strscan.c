@@ -608,6 +608,33 @@ strscan_get_pos(VALUE self)
     return LEN2NUM(p->curr);
 }
 
+#ifdef HAVE_RB_STR_SUBLEN
+static inline bool
+utf8_valid_boundary_p(const char *ptr, rb_len_t pos, rb_len_t len, rb_encoding *enc)
+{
+    rb_len_t i, min_start;
+
+    if (((unsigned char)ptr[0] & 0xC0) == 0x80) {
+        return false;
+    }
+    if (pos < len) {
+        return ((unsigned char)ptr[pos] & 0xC0) != 0x80;
+    }
+    if ((unsigned char)ptr[len - 1] < 0x80) {
+        return true;
+    }
+    /* Guard against truncated trailing sequences on stale VALID coderange (Bug #22718). */
+    min_start = len > 4 ? len - 4 : 0;
+    for (i = len - 1; i >= min_start; i--) {
+        if (((unsigned char)ptr[i] & 0xC0) != 0x80) {
+            int r = rb_enc_precise_mbclen(ptr + i, ptr + len, enc);
+            return MBCLEN_CHARFOUND_P(r) && MBCLEN_CHARFOUND_LEN(r) == len - i;
+        }
+    }
+    return false;
+}
+#endif
+
 /*
  * :markup: markdown
  * :call-seq:
@@ -635,12 +662,44 @@ static VALUE
 strscan_get_charpos(VALUE self)
 {
     struct strscanner *p;
-    const char *s;
+    rb_len_t len, pos;
+    const char *ptr;
+    int cr;
 
     GET_SCANNER(self, p);
 
-    s = EOS_P(p) ? S_PEND(p) : CURPTR(p);
-    return LEN2NUM(rb_enc_strlen(S_PBEG(p), s, rb_enc_get(p->str)));
+    len = S_LEN(p);
+    pos = minl(p->curr, len);
+    if (pos <= 0) {
+        return INT2FIX(0);
+    }
+
+    cr = ENC_CODERANGE(p->str);
+    if (cr == ENC_CODERANGE_7BIT) {
+        return LEN2NUM(pos);
+    }
+    if (RB_ENCODING_GET(p->str) == utf8_encindex) {
+        /* Only scan the whole string when pos already covers it, keeping
+           single prefix queries on unknown-coderange strings O(pos). */
+        if (cr == ENC_CODERANGE_UNKNOWN && pos == len) {
+            cr = rb_enc_str_coderange(p->str);
+            if (cr == ENC_CODERANGE_7BIT) {
+                return LEN2NUM(pos);
+            }
+        }
+#ifdef HAVE_RB_STR_SUBLEN
+        /* rb_str_sublen counts UTF-8 lead bytes (8 bytes/step), which matches
+           rb_enc_strlen only at character boundaries; mid-character positions
+           (e.g. after #get_byte) fall back to rb_enc_strlen. */
+        ptr = S_PBEG(p);
+        if (cr == ENC_CODERANGE_VALID &&
+            utf8_valid_boundary_p(ptr, pos, len, rb_enc_get(p->str))) {
+            return LEN2NUM(rb_str_sublen(p->str, pos));
+        }
+#endif
+    }
+    ptr = S_PBEG(p);
+    return LEN2NUM(rb_enc_strlen(ptr, ptr + pos, rb_enc_get(p->str)));
 }
 
 /*
