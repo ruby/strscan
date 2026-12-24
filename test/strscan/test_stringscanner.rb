@@ -959,6 +959,11 @@ module StringScannerTests
     assert_equal(nil, s.scan_until("str\0\0"))
   end
 
+  def test_scan_until_string_shared_string
+    s = create_string_scanner("hellohello"[5..-1])
+    assert_equal("hell", s.scan_until("ell"))
+  end
+
   def test_skip_until
     s = create_string_scanner("Foo Bar Baz")
     assert_equal(3, s.skip_until(/Foo/))

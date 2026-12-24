@@ -319,7 +319,7 @@ public class RubyStringScanner extends RubyObject {
                 }
                 setRegisters(0, patternSize);
             } else {
-                int pos = StringSupport.index(strBL, patternBL, currPtr, patternEnc);
+                int pos = StringSupport.index(strBL, patternBL, curr, patternEnc);
                 if (pos == -1) {
                     return context.nil;
                 }
